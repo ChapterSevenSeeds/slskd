@@ -1,3 +1,30 @@
+> **Local Docker build (patched TagLibSharp):** This branch depends on the
+> sibling fork of `taglib-sharp` on the `share-scan-optimizations` branch:
+>
+> ```bash
+> git clone -b share-scan-optimizations https://github.com/ChapterSevenSeeds/slskd.git
+> git clone -b share-scan-optimizations https://github.com/ChapterSevenSeeds/taglib-sharp.git
+> ```
+>
+> Keep both checkouts side by side (the project reference in
+> `src/slskd/slskd.csproj` points at `../taglib-sharp`). From the parent
+> directory containing both repos, build the image:
+>
+> ```bash
+> docker build -f slskd/Dockerfile.local -t slskd/slskd:patched-local .
+> ```
+>
+> Then set your Compose service to `image: slskd/slskd:patched-local` and
+> recreate only that service, for example:
+>
+> ```bash
+> docker compose up -d --no-deps soulseek
+> ```
+>
+> `Dockerfile.local` uses legacy peer dependencies and disables the web ESLint
+> plugin during this local build to work around an upstream frontend dependency
+> conflict.
+
 # slskd
 
 [![Build](https://img.shields.io/github/actions/workflow/status/slskd/slskd/ci.yml?branch=master&logo=github)](https://github.com/slskd/slskd/actions/workflows/ci.yml)

@@ -96,7 +96,9 @@ namespace slskd.Shares
 
                 try
                 {
-                    file = TagLib.File.Create(filename, TagLib.ReadStyle.Average | TagLib.ReadStyle.PictureLazy);
+                    file = TagLib.File.Create(
+                        new ShareScanFileAbstraction(filename),
+                        TagLib.ReadStyle.Average | TagLib.ReadStyle.PictureLazy | TagLib.ReadStyle.PropertiesOnly);
 
                     // try to mimic the behavior of existing clients by providing attributes selectively and in a specific order,
                     // depending on whether files use a lossless or lossy codec. lossless files should have BitsPerSample, while lossy
@@ -141,6 +143,29 @@ namespace slskd.Shares
                 (c is TagLib.Mpeg.AudioHeader h && (HasVBRIHeader(h) || HasXingHeader(h)))
                 || c is TagLib.Aac.AudioHeader
                 || c is TagLib.Ogg.Codec);
+        }
+
+        private sealed class ShareScanFileAbstraction : TagLib.File.IFileAbstraction
+        {
+            private const int ReadBufferSize = 131072;
+
+            public ShareScanFileAbstraction(string path)
+            {
+                Name = path;
+            }
+
+            public string Name { get; }
+
+            public Stream ReadStream => new FileStream(
+                Name,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read,
+                ReadBufferSize);
+
+            public Stream WriteStream => throw new NotSupportedException("Share scans only read files.");
+
+            public void CloseStream(Stream stream) => stream?.Dispose();
         }
     }
 }
